@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { REGIONS, type Country } from "@/config/countries";
 import { groupedPaymentMethods, paymentSettings } from "@/config/payments";
 import { siteConfig } from "@/config/site";
-import { checkoutSchema, errorMap, postalCodeRequired, regionRequired } from "@/lib/checkout-schema";
+import { checkoutSchema, errorMap, postalCodeRequired } from "@/lib/checkout-schema";
 import type { Address } from "@/lib/db/account";
 import { formatMoney } from "@/lib/format";
 import { postToFormSubmit } from "@/lib/formsubmit-client";

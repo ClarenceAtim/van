@@ -6,7 +6,6 @@ import { useCart } from "@/components/cart/cart-provider";
 import { CartLines } from "@/components/cart/cart-lines";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { siteConfig } from "@/config/site";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 

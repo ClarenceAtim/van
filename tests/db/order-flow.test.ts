@@ -65,6 +65,8 @@ async function place(f: CheckoutInput, lines: PricedLine[], userId: string | nul
 beforeAll(async () => {
   process.env.ORDER_NOTIFICATION_EMAIL = OWNER;
   process.env.ORDER_REPLY_TO_EMAIL = "replies@example.com";
+  // Route owner alerts through the fake transport instead of the FormSubmit fallback.
+  process.env.RESEND_API_KEY = "test-key";
   pg = new PGlite();
   const q = pg as unknown as Queryable;
   db = { q, transaction: (fn) => pg.transaction((tx) => fn(tx as unknown as Queryable)) };
