@@ -1,8 +1,8 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { ProductBrowser } from "@/components/product-browser";
-import { getAllProducts, getCategories, toCard } from "@/lib/catalog";
-import { applyListing, hasActiveFilters, parseListingParams, type ListingSearchParams } from "@/lib/listing";
+import { getCategories, getListingCards } from "@/lib/catalog";
+import { hasActiveFilters, parseListingParams, type ListingSearchParams } from "@/lib/listing";
 import { itemListJsonLd, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -22,9 +22,7 @@ export async function generateMetadata({ searchParams }: Props) {
 
 export default async function ShopPage({ searchParams }: Props) {
   const params = parseListingParams(await searchParams);
-  const [all, categories] = await Promise.all([getAllProducts(), getCategories()]);
-  const { visible, total, pages, current } = applyListing(all, params);
-  const cards = visible.map(toCard);
+  const [{ cards, total, pages, current, showCare }, categories] = await Promise.all([getListingCards(null, params), getCategories()]);
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <Breadcrumbs items={[{ name: "Shop", href: "/shop" }]} />
@@ -37,7 +35,7 @@ export default async function ShopPage({ searchParams }: Props) {
         current={current}
         params={params}
         categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
-        showCare={all.some((p) => p.care_level)}
+        showCare={showCare}
       />
       <JsonLd data={itemListJsonLd(cards)} />
     </div>
