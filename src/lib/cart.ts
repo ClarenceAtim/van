@@ -45,10 +45,20 @@ function unsign(signed: string | undefined): string | null {
 
 /** Signed-in users have one cart; guests are identified by the signed cart cookie. */
 async function findCartId(create: boolean): Promise<string | null> {
-  const user = await getUser();
-  if (user) return carts.userCartId(db(), user.id, create);
   const jar = await cookies();
   const cookieId = unsign(jar.get(CART_ID_COOKIE)?.value);
+  const hasCookieCart = Boolean(jar.get(CART_DATA_COOKIE)?.value);
+  const hasPossibleAuthCookie = jar.getAll().some((c) => /auth|session/i.test(c.name));
+
+  // Fast path for ordinary first-time guests: no cart cookies and no auth
+  // cookie means there is no cart to read, so skip the auth/session check and
+  // database lookup that CartProvider would otherwise trigger on every page.
+  if (!create && !cookieId && !hasCookieCart && !hasPossibleAuthCookie) return null;
+
+  if (hasPossibleAuthCookie) {
+    const user = await getUser();
+    if (user) return carts.userCartId(db(), user.id, create);
+  }
   if (cookieId && (await carts.guestCartExists(db(), cookieId))) return cookieId;
   if (!create) return null;
   const id = await carts.createGuestCart(db());
@@ -183,6 +193,7 @@ export type Cart = { lines: CartLine[]; totals: OrderTotals; problems: CartProbl
 /** The cart with prices and stock taken from the catalog (never from the client). */
 export async function getCart(): Promise<Cart> {
   const entries = await readEntries();
+  if (entries.length === 0) return { lines: [], totals: computeTotals([]), problems: [], count: 0 };
   const products = await getProductsBySlugs(entries.map((e) => e.slug));
   const stock = await getLiveStock(products.map((p) => p.slug));
   const bySlug = new Map(products.map((p) => [p.slug, p]));
