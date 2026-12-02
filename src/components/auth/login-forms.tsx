@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
 import { sendMagicLink, signIn } from "@/app/actions/auth";
 import { Field } from "@/components/form-field";
 import { Turnstile } from "@/components/turnstile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { FormState } from "@/lib/validation";
+import { safeRedirect, type FormState } from "@/lib/validation";
 
 function Message({ state }: { state: FormState }) {
   if (!state?.message) return null;
@@ -18,7 +19,10 @@ function Message({ state }: { state: FormState }) {
   );
 }
 
-export function LoginForms({ next, linkError }: { next: string; linkError: boolean }) {
+export function LoginForms() {
+  const searchParams = useSearchParams();
+  const next = safeRedirect(searchParams.get("next"));
+  const linkError = searchParams.get("error") === "link";
   const [mode, setMode] = useState<"password" | "magic">("password");
   const [pwState, pwAction, pwPending] = useActionState(signIn, linkError ? { ok: false, message: "That sign-in link is invalid or has expired. Please request a new one." } : null);
   const [mlState, mlAction, mlPending] = useActionState(sendMagicLink, null);

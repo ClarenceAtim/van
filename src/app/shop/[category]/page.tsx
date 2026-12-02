@@ -4,8 +4,8 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { ProductBrowser } from "@/components/product-browser";
 import { siteConfig } from "@/config/site";
-import { getCategories, getCategory, getProductsByCategory, toCard } from "@/lib/catalog";
-import { applyListing, hasActiveFilters, parseListingParams, type ListingSearchParams } from "@/lib/listing";
+import { getCategories, getCategory, getListingCards } from "@/lib/catalog";
+import { hasActiveFilters, parseListingParams, type ListingSearchParams } from "@/lib/listing";
 import { itemListJsonLd, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -30,9 +30,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const category = await getCategory((await params).category);
   if (!category) notFound();
   const listing = parseListingParams(await searchParams);
-  const all = await getProductsByCategory(category.slug);
-  const { visible, total, pages, current } = applyListing(all, listing);
-  const cards = visible.map(toCard);
+  const { cards, total, pages, current, showCare } = await getListingCards(category.slug, listing);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -48,7 +46,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           </Link>
         </p>
       )}
-      <ProductBrowser products={cards} total={total} pages={pages} current={current} params={listing} showCare={all.some((p) => p.care_level)} />
+      <ProductBrowser products={cards} total={total} pages={pages} current={current} params={listing} showCare={showCare} />
       <JsonLd data={itemListJsonLd(cards)} />
     </div>
   );

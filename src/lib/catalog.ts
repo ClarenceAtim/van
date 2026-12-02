@@ -9,6 +9,7 @@ import liveReptilesJson from "../../data/products/live-reptiles.json";
 import substrateDecorJson from "../../data/products/substrate-decor.json";
 import * as repo from "@/lib/db/catalog";
 import { db, isDatabaseConfigured } from "@/lib/db/pool";
+import { applyListing, type ListingParams } from "@/lib/listing";
 import { parseProductData } from "@/lib/products/parse";
 import type { Product, ProductImage } from "@/lib/products/schema";
 
@@ -18,7 +19,7 @@ export type Review = repo.ReviewRow;
 export type Rating = { average: number; count: number };
 
 export const CATALOG_TAG = "products";
-const REVALIDATE_SECONDS = 3600;
+const REVALIDATE_SECONDS = 21600;
 
 /** Repo JSON fallback so the site works before the database is connected. */
 function fromJson(): CatalogProduct[] {
@@ -74,6 +75,21 @@ export async function getCategory(slug: string) {
 
 export async function getProductsByCategory(category: string) {
   return (await loadAll()).filter((p) => p.category === category);
+}
+
+const loadListingCards = unstable_cache(
+  async (scope: string, params: ListingParams) => {
+    const all = scope === "all" ? await loadAll() : (await loadAll()).filter((p) => p.category === scope);
+    const { visible, total, pages, current } = applyListing(all, params);
+    return { cards: visible.map(toCard), total, pages, current, showCare: all.some((p) => p.care_level) };
+  },
+  ["catalog-listing-cards"],
+  { tags: [CATALOG_TAG], revalidate: REVALIDATE_SECONDS },
+);
+
+/** Cached shop/category listing result: filtering, sorting and card shaping run once per listing variant. */
+export async function getListingCards(category: string | null, params: ListingParams) {
+  return loadListingCards(category ?? "all", params);
 }
 
 export async function getProduct(category: string, slug: string) {

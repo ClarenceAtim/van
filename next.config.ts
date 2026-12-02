@@ -56,8 +56,14 @@ const nextConfig: NextConfig = {
   async headers() {
     // Product and blog photos keep their file names when replaced, so cache for a week and revalidate in the background.
     const imageCache = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }];
+    // Shop listing HTML is the same for every visitor (cart/account state load
+    // client-side), so let the CDN reuse it instead of invoking a function for
+    // every category/filter/pagination view.
+    const shopCache = [{ key: "Cache-Control", value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" }];
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/shop", headers: shopCache },
+      { source: "/shop/:path*", headers: shopCache },
       { source: "/products/:file*", headers: imageCache },
       { source: "/blog/:file([a-z0-9-]+\\.webp)", headers: imageCache },
       { source: "/logo.png", headers: imageCache },
