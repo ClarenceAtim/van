@@ -5,32 +5,28 @@ import { JsonLd } from "@/components/json-ld";
 import { ProductBrowser } from "@/components/product-browser";
 import { siteConfig } from "@/config/site";
 import { getCategories, getCategory, getListingCards } from "@/lib/catalog";
-import { hasActiveFilters, parseListingParams, type ListingSearchParams } from "@/lib/listing";
+import { parseListingParams } from "@/lib/listing";
 import { itemListJsonLd, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
 
-type Props = { params: Promise<{ category: string }>; searchParams: Promise<ListingSearchParams> };
+type Props = { params: Promise<{ category: string }> };
 
 export async function generateStaticParams() {
   return (await getCategories()).map((c) => ({ category: c.slug }));
 }
 
-export async function generateMetadata({ params, searchParams }: Props) {
+export async function generateMetadata({ params }: Props) {
   const category = await getCategory((await params).category);
   if (!category) return {};
-  const listing = parseListingParams(await searchParams);
-  // Paginated pages self-canonicalise; filtered views keep the clean canonical.
-  const path = listing.page > 1 && !hasActiveFilters(listing) ? `/shop/${category.slug}?page=${listing.page}` : `/shop/${category.slug}`;
-  return pageMetadata({ title: category.seo_title, description: category.seo_description, path });
+  return pageMetadata({ title: category.seo_title, description: category.seo_description, path: `/shop/${category.slug}` });
 }
 
-export default async function CategoryPage({ params, searchParams }: Props) {
+export default async function CategoryPage({ params }: Props) {
   const category = await getCategory((await params).category);
   if (!category) notFound();
-  const listing = parseListingParams(await searchParams);
-  const { cards, total, pages, current, showCare } = await getListingCards(category.slug, listing);
+  const initial = await getListingCards(category.slug, parseListingParams({}));
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -46,8 +42,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           </Link>
         </p>
       )}
-      <ProductBrowser products={cards} total={total} pages={pages} current={current} params={listing} showCare={showCare} />
-      <JsonLd data={itemListJsonLd(cards)} />
+      <ProductBrowser initial={initial} scopeCategory={category.slug} />
+      <JsonLd data={itemListJsonLd(initial.cards)} />
     </div>
   );
 }
