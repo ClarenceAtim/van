@@ -48,6 +48,9 @@ const nextConfig: NextConfig = {
   // Admin product image uploads (validated to 5 MB in the action).
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   images: {
+    // Vercel free-tier Image Optimization transformations are exhausted; serve
+    // the original files (already sized/compressed) instead of erroring.
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     // Optimised images are re-used for 31 days (deploys clear the cache, so replaced photos still update).
     minimumCacheTTL: 2678400,
