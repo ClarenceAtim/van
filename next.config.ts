@@ -50,6 +50,7 @@ const nextConfig: NextConfig = {
   images: {
     // Free-tier Image Optimization transformations are exhausted; serve originals.
     unoptimized: true,
+    remotePatterns: storageUrl ? [{ protocol: "https", hostname: storageUrl.hostname, pathname: "/product-uploads/**" }] : [],
   },
   async headers() {
     // Product and blog photos keep their file names when replaced, so cache for a week and revalidate in the background.
