@@ -48,10 +48,8 @@ const nextConfig: NextConfig = {
   // Admin product image uploads (validated to 5 MB in the action).
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   images: {
-    formats: ["image/avif", "image/webp"],
-    // Optimised images are re-used for 31 days (deploys clear the cache, so replaced photos still update).
-    minimumCacheTTL: 2678400,
-    remotePatterns: storageUrl ? [{ protocol: "https", hostname: storageUrl.hostname, pathname: "/product-uploads/**" }] : [],
+    // Free-tier Image Optimization transformations are exhausted; serve originals.
+    unoptimized: true,
   },
   async headers() {
     // Product and blog photos keep their file names when replaced, so cache for a week and revalidate in the background.
