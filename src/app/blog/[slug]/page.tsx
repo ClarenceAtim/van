@@ -14,7 +14,7 @@ import { getAuthor, getCategoryInfo, getPost, getPosts, getRelatedPosts, lastMod
 import { absoluteUrl, blogPostingJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 type Props = { params: Promise<{ slug: string }> };
 

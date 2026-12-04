@@ -13,7 +13,7 @@ import { getPosts } from "@/lib/blog";
 import { pageMetadata, websiteJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export const metadata = {
   ...pageMetadata({
