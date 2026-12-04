@@ -5,7 +5,7 @@ import { getCategories, getListingCards } from "@/lib/catalog";
 import { parseListingParams } from "@/lib/listing";
 import { itemListJsonLd, pageMetadata } from "@/lib/seo";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export const metadata = pageMetadata({
   title: "Shop All Reptiles & Reptile Supplies",

@@ -15,7 +15,7 @@ import { getAllProducts, getCategory, getProduct, getRelated, getReviews, toCard
 import { formatDate, formatMoney, productPath } from "@/lib/format";
 import { faqJsonLd, pageMetadata, productJsonLd } from "@/lib/seo";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 type Props = { params: Promise<{ category: string; slug: string }> };
 

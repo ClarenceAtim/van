@@ -19,7 +19,7 @@ export type Review = repo.ReviewRow;
 export type Rating = { average: number; count: number };
 
 export const CATALOG_TAG = "products";
-const REVALIDATE_SECONDS = 21600;
+const REVALIDATE_SECONDS = 86400;
 
 /** Repo JSON fallback so the site works before the database is connected. */
 function fromJson(): CatalogProduct[] {

@@ -2,10 +2,10 @@ import { absoluteUrl } from "@/lib/seo";
 import { getSitemapGroups, SITEMAP_GROUPS, SITEMAP_INDEX_THRESHOLD, sitemapIndexXml, urlsetXml, xmlResponse } from "@/lib/sitemap";
 
 // Static, rebuilt on every deploy (new blog posts and product JSON pushed to GitHub), at most
-// hourly, and when products change in /admin: the catalog data it reads is cached under
+// daily, and when products change in /admin: the catalog data it reads is cached under
 // CATALOG_TAG, which the admin actions and /api/revalidate invalidate.
 export const dynamic = "force-static";
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function GET() {
   const groups = await getSitemapGroups();
