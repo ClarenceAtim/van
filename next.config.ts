@@ -53,8 +53,8 @@ const nextConfig: NextConfig = {
     remotePatterns: storageUrl ? [{ protocol: "https", hostname: storageUrl.hostname, pathname: "/product-uploads/**" }] : [],
   },
   async headers() {
-    // Product and blog photos keep their file names when replaced, so cache for a week and revalidate in the background.
-    const imageCache = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }];
+    // Product and blog photos keep their file names when replaced, so cache for 30 days and revalidate in the background.
+    const imageCache = [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" }];
     // Shop listing HTML is the same for every visitor (cart/account state load
     // client-side), so let the CDN reuse it instead of invoking a function for
     // every category/filter/pagination view.
