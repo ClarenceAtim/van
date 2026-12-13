@@ -4,7 +4,7 @@ import { absoluteUrl } from "@/lib/seo";
 
 // Rebuilt on every deploy, so new posts pushed to GitHub appear automatically.
 export const dynamic = "force-static";
-export const revalidate = 86400;
+export const revalidate = 604800; // 7 days: cut ISR reads; admin changes still go live via on-demand revalidation (CATALOG_TAG / /api/revalidate)
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 

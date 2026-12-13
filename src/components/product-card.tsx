@@ -11,7 +11,7 @@ export function ProductCard({ product, priority = false, headingLevel = "h3" }: 
   const Heading = headingLevel;
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-md">
-      <Link href={href} className="relative block aspect-[4/3] overflow-hidden bg-muted" tabIndex={-1} aria-hidden>
+      <Link href={href} prefetch={false} className="relative block aspect-[4/3] overflow-hidden bg-muted" tabIndex={-1} aria-hidden>
         {product.image ? (
           <Image
             src={product.image.thumbnail_url ?? product.image.url}
@@ -33,7 +33,7 @@ export function ProductCard({ product, priority = false, headingLevel = "h3" }: 
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <Heading className="font-sans text-base leading-snug font-semibold">
-          <Link href={href} className="hover:underline focus-visible:underline">
+          <Link href={href} prefetch={false} className="hover:underline focus-visible:underline">
             {product.name}
           </Link>
         </Heading>
