@@ -7,7 +7,7 @@ export function PostCard({ post, priority = false, headingLevel = "h2" }: { post
   const Heading = headingLevel;
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-md">
-      <Link href={postPath(post)} className="relative block aspect-[16/9] overflow-hidden bg-muted" tabIndex={-1} aria-hidden>
+      <Link href={postPath(post)} prefetch={false} className="relative block aspect-[16/9] overflow-hidden bg-muted" tabIndex={-1} aria-hidden>
         <Image
           src={post.cover.src}
           alt={post.cover.alt}
@@ -20,13 +20,13 @@ export function PostCard({ post, priority = false, headingLevel = "h2" }: { post
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <p className="text-xs font-semibold tracking-wide text-leaf uppercase">
-          <Link href={`/blog/category/${post.category}`} className="hover:underline">
+          <Link href={`/blog/category/${post.category}`} prefetch={false} className="hover:underline">
             {getCategoryInfo(post.category)?.name}
           </Link>{" "}
           · {post.readingMinutes} min read
         </p>
         <Heading className="text-xl leading-snug font-semibold">
-          <Link href={postPath(post)} className="hover:underline focus-visible:underline">
+          <Link href={postPath(post)} prefetch={false} className="hover:underline focus-visible:underline">
             {post.title}
           </Link>
         </Heading>

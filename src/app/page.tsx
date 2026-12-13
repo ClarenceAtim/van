@@ -13,7 +13,7 @@ import { getPosts } from "@/lib/blog";
 import { pageMetadata, websiteJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const revalidate = 86400;
+export const revalidate = 604800; // 7 days: cut ISR reads; admin changes still go live via on-demand revalidation (CATALOG_TAG / /api/revalidate)
 
 export const metadata = {
   ...pageMetadata({

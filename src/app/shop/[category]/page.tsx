@@ -8,7 +8,7 @@ import { getCategories, getCategory, getListingCards } from "@/lib/catalog";
 import { parseListingParams } from "@/lib/listing";
 import { itemListJsonLd, pageMetadata } from "@/lib/seo";
 
-export const revalidate = 86400;
+export const revalidate = 604800; // 7 days: cut ISR reads; admin changes still go live via on-demand revalidation (CATALOG_TAG / /api/revalidate)
 export const dynamicParams = false;
 
 type Props = { params: Promise<{ category: string }> };

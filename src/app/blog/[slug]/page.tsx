@@ -14,7 +14,7 @@ import { getAuthor, getCategoryInfo, getPost, getPosts, getRelatedPosts, lastMod
 import { absoluteUrl, blogPostingJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
-export const revalidate = 86400;
+export const revalidate = 604800; // 7 days: cut ISR reads; admin changes still go live via on-demand revalidation (CATALOG_TAG / /api/revalidate)
 
 type Props = { params: Promise<{ slug: string }> };
 

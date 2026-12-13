@@ -6,7 +6,7 @@ import { productPath } from "@/lib/format";
 import { getPages } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
 
-export const revalidate = 86400;
+export const revalidate = 604800; // 7 days: cut ISR reads; admin changes still go live via on-demand revalidation (CATALOG_TAG / /api/revalidate)
 
 export const metadata = pageMetadata({
   title: "Sitemap",
@@ -53,7 +53,7 @@ export default async function SitemapPage() {
                   .sort((a, b) => a.name.localeCompare(b.name))
                   .map((p) => (
                     <li key={p.slug}>
-                      <Link href={productPath(p)} className="text-foreground/85 hover:text-foreground hover:underline">
+                      <Link href={productPath(p)} prefetch={false} className="text-foreground/85 hover:text-foreground hover:underline">
                         {p.name}
                       </Link>
                     </li>
@@ -81,7 +81,7 @@ export default async function SitemapPage() {
               <ul className="mt-2 space-y-1 text-sm">
                 {c.posts.map((p) => (
                   <li key={p.slug}>
-                    <Link href={postPath(p)} className="text-foreground/85 hover:text-foreground hover:underline">
+                    <Link href={postPath(p)} prefetch={false} className="text-foreground/85 hover:text-foreground hover:underline">
                       {p.title}
                     </Link>
                   </li>
