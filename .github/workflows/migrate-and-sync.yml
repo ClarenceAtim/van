@@ -2,6 +2,9 @@ name: Migrate and sync products
 
 on:
   workflow_dispatch:
+  push:
+    branches: [free-host-netlify-20261214]
+    paths: [.github/workflows/migrate-and-sync.yml]
 
 permissions:
   contents: read
