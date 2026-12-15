@@ -13,6 +13,7 @@ export const UPLOAD_BUCKET = "product-uploads";
 process.env.AWS_ACCESS_KEY_ID ??= process.env.NEON_S3_ACCESS_KEY_ID;
 process.env.AWS_SECRET_ACCESS_KEY ??= process.env.NEON_S3_SECRET_ACCESS_KEY;
 
+
 export const isStorageConfigured = () =>
   Boolean(process.env.AWS_ENDPOINT_URL_S3 && process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY);
 
@@ -42,3 +43,4 @@ export async function deleteObject(key: string) {
 export async function objectExists(key: string) {
   return bucket().exists(key);
 }
+process.env.AWS_REGION ??= process.env.NEON_S3_REGION;
