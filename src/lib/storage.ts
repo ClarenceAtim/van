@@ -5,6 +5,14 @@ import { neon } from "files-sdk/neon";
 /** Neon Object Storage bucket for images uploaded in /admin (declared public_read in neon.ts). */
 export const UPLOAD_BUCKET = "product-uploads";
 
+// Netlify reserves AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY and will not let
+// them be set as site env vars, so on Netlify the Neon S3 credentials are
+// provided as NEON_S3_ACCESS_KEY_ID / NEON_S3_SECRET_ACCESS_KEY and mapped
+// onto the names the Files SDK Neon adapter reads. Locally/Vercel the AWS_*
+// names injected by Neon are used as-is.
+process.env.AWS_ACCESS_KEY_ID ??= process.env.NEON_S3_ACCESS_KEY_ID;
+process.env.AWS_SECRET_ACCESS_KEY ??= process.env.NEON_S3_SECRET_ACCESS_KEY;
+
 export const isStorageConfigured = () =>
   Boolean(process.env.AWS_ENDPOINT_URL_S3 && process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY);
 
