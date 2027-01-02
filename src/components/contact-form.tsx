@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { siteConfig } from "@/config/site";
-import { postToFormSubmit } from "@/lib/formsubmit-client";
+import { postToWeb3Forms } from "@/lib/web3forms-client";
 
 export function ContactForm() {
   const [state, setState] = useState<PublicFormResult | null>(null);
@@ -30,7 +30,7 @@ export function ContactForm() {
       }
       if (res.emailEndpoint && res.emailFields) {
         // Database down: the message goes to the store inbox from this browser.
-        const emailed = await postToFormSubmit(res.emailEndpoint, res.emailFields);
+        const emailed = await postToWeb3Forms(res.emailEndpoint, res.emailFields);
         if (!emailed) {
           setState({ ok: false, message: `We couldn't send your message. Please email ${siteConfig.contact.email} instead.` });
           return;

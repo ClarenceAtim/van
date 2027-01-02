@@ -18,6 +18,12 @@ const from = () => process.env.ORDER_FROM_EMAIL || process.env.EMAIL_FROM || `${
 const replyTo = () => process.env.ORDER_REPLY_TO_EMAIL || siteConfig.contact.email;
 export const ownerEmail = () => process.env.ORDER_NOTIFICATION_EMAIL || process.env.CONTACT_INBOX_EMAIL || siteConfig.contact.email;
 
+/** Web3Forms (free) delivers to the store inbox when Resend is not configured. The access key
+ *  is a public form key (it is sent to the browser in emailFields, like other stores' keys);
+ *  WEB3FORMS_ACCESS_KEY in the host env overrides it. */
+const web3FormsAccessKey = () => process.env.WEB3FORMS_ACCESS_KEY || "72f00ea2-f0e0-4baf-b2be-1589045456a2";
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
 export type OutgoingEmail = { from: string; to: string; subject: string; html: string; text: string; replyTo?: string };
 export type EmailTransport = (email: OutgoingEmail) => Promise<boolean>;
 
@@ -40,29 +46,27 @@ export function setEmailTransport(t: EmailTransport | null) {
   transport = t ?? resendTransport;
 }
 
-// ───────────── FormSubmit fallback (no Resend key needed) ─────────────
+// ───────────── Web3Forms fallback (no Resend key needed) ─────────────
 
 /**
- * Sends a message to the store inbox via FormSubmit (free, no API key): the store owner replies
- * from their own inbox, and the reply goes straight to the customer because the customer's
- * address is sent both as the `email` field and as `_replyto` (FormSubmit ignores `_replyto`
- * without a field named `email`). Used when RESEND_API_KEY isn't set, and for orders placed
- * while the database is down. One-time setup: the owner must click "Activate Form" in the
- * activation email FormSubmit sends to the store inbox; until then this returns false.
+ * Sends a message to the store inbox via Web3Forms (free): the store owner replies from their
+ * own inbox, and the reply goes straight to the customer because the customer's address is sent
+ * as the `email` field. Used when RESEND_API_KEY isn't set, and for orders placed while the
+ * database is down.
  */
-async function sendViaFormSubmit(fields: Record<string, string>, subject: string, replyToEmail: string): Promise<boolean> {
+async function sendViaWeb3Forms(fields: Record<string, string>, subject: string, replyToEmail: string): Promise<boolean> {
   try {
-    const res = await fetch(`https://formsubmit.co/ajax/${ownerEmail()}`, {
+    const res = await fetch(WEB3FORMS_ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", Origin: siteOrigin, Referer: `${siteOrigin}/` },
-      body: JSON.stringify({ ...fields, email: replyToEmail, _replyto: replyToEmail, _subject: subject, _template: "table", _captcha: "false" }),
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ ...fields, access_key: web3FormsAccessKey(), email: replyToEmail, subject, from_name: siteConfig.name }),
     });
-    const data = (await res.json().catch(() => null)) as { success?: string; message?: string } | null;
-    if (data?.success === "true") return true;
-    console.error("[email] FormSubmit send failed:", data?.message ?? `HTTP ${res.status}`);
+    const data = (await res.json().catch(() => null)) as { success?: boolean; message?: string } | null;
+    if (data?.success === true) return true;
+    console.error("[email] Web3Forms send failed:", data?.message ?? `HTTP ${res.status}`);
     return false;
   } catch (e) {
-    console.error("[email] FormSubmit send failed:", (e as Error).message);
+    console.error("[email] Web3Forms send failed:", (e as Error).message);
     return false;
   }
 }
@@ -109,28 +113,25 @@ function orderEmailFieldList(d: EmailOrderDetails): Record<string, string> {
 
 /**
  * Builds the "New order" email (endpoint + ready-to-post fields) without sending it. The
- * checkout form posts it from the customer's browser: FormSubmit refuses server-side posts
- * from our hosting provider (HTTP 403 in the Vercel logs, 2026-11-18) but accepts the same
- * post from a real browser. The customer's address goes in both `email` and `_replyto` so
- * replying to the order email writes straight to the customer.
+ * checkout form posts it from the customer's browser when the database is down. The
+ * customer's address goes in `email` so replying to the order email writes straight to them.
  */
 export function orderEmailFields(d: EmailOrderDetails): { endpoint: string; fields: Record<string, string> } {
   return {
-    endpoint: `https://formsubmit.co/ajax/${ownerEmail()}`,
+    endpoint: WEB3FORMS_ENDPOINT,
     fields: {
       ...orderEmailFieldList(d),
+      access_key: web3FormsAccessKey(),
       email: d.email,
-      _replyto: d.email,
-      _subject: `New order ${d.orderNumber} — ${d.total} + shipping`,
-      _template: "table",
-      _captcha: "false",
+      subject: `New order ${d.orderNumber} — ${d.total} + shipping`,
+      from_name: siteConfig.name,
     },
   };
 }
 
-/** The "New order" email to the store inbox, via FormSubmit. Replying to it writes to the customer. */
+/** The "New order" email to the store inbox, via Web3Forms. Replying to it writes to the customer. */
 export function sendOrderEmailToOwner(d: EmailOrderDetails): Promise<boolean> {
-  return sendViaFormSubmit(orderEmailFieldList(d), `New order ${d.orderNumber} — ${d.total} + shipping`, d.email);
+  return sendViaWeb3Forms(orderEmailFieldList(d), `New order ${d.orderNumber} — ${d.total} + shipping`, d.email);
 }
 
 /** The contact fields of the "Contact" email, shared by the server send and the browser send. */
@@ -141,19 +142,17 @@ function contactEmailFieldList(m: { name: string; email: string; subject: string
 /**
  * Builds the "Contact" email (endpoint + ready-to-post fields) without sending it. The
  * contact form posts it from the customer's browser when the message couldn't be saved to
- * the database — FormSubmit refuses server-side posts from our hosting provider (HTTP 403)
- * but accepts the same post from a real browser.
+ * the database.
  */
 export function contactEmailFields(m: { name: string; email: string; subject: string; message: string }): { endpoint: string; fields: Record<string, string> } {
   return {
-    endpoint: `https://formsubmit.co/ajax/${ownerEmail()}`,
+    endpoint: WEB3FORMS_ENDPOINT,
     fields: {
       ...contactEmailFieldList(m),
+      access_key: web3FormsAccessKey(),
       email: m.email,
-      _replyto: m.email,
-      _subject: `Contact: ${m.subject}`,
-      _template: "table",
-      _captcha: "false",
+      subject: `Contact: ${m.subject}`,
+      from_name: siteConfig.name,
     },
   };
 }
@@ -161,14 +160,13 @@ export function contactEmailFields(m: { name: string; email: string; subject: st
 /** Builds the "New newsletter signup" email (endpoint + ready-to-post fields) without sending it — same browser fallback as the contact form. */
 export function newsletterEmailFields(email: string): { endpoint: string; fields: Record<string, string> } {
   return {
-    endpoint: `https://formsubmit.co/ajax/${ownerEmail()}`,
+    endpoint: WEB3FORMS_ENDPOINT,
     fields: {
       "Subscriber email": email,
+      access_key: web3FormsAccessKey(),
       email,
-      _replyto: email,
-      _subject: "New newsletter signup",
-      _template: "table",
-      _captcha: "false",
+      subject: "New newsletter signup",
+      from_name: siteConfig.name,
     },
   };
 }
@@ -312,7 +310,7 @@ export function sendOrderCancelled(o: Order, reason: string) {
 
 export function sendNewOrderNotification(o: Order) {
   if (!process.env.RESEND_API_KEY) {
-    // No Resend key set: email the order to the store inbox via FormSubmit instead, so the
+    // No Resend key set: email the order to the store inbox via Web3Forms instead, so the
     // owner still gets every order and can reply to the customer with the shipping cost and
     // payment details. (Customer emails still need Resend — they go to the customer, not the inbox.)
     const a = o.shipping_address;
@@ -353,7 +351,7 @@ export function sendNewOrderNotification(o: Order) {
 
 export function sendContactNotification(m: { name: string; email: string; subject: string; message: string }) {
   if (!process.env.RESEND_API_KEY) {
-    return sendViaFormSubmit(contactEmailFieldList(m), `Contact form: ${m.subject.slice(0, 80)}`, m.email);
+    return sendViaWeb3Forms(contactEmailFieldList(m), `Contact form: ${m.subject.slice(0, 80)}`, m.email);
   }
   return send(
     process.env.CONTACT_INBOX_EMAIL || ownerEmail(),

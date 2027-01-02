@@ -16,8 +16,8 @@ import { verifyTurnstile } from "@/lib/turnstile";
  * the order is created with stock reserved, and the store emails the shipping cost and payment
  * details from /admin. When the database is unavailable (quota, outage) the order is emailed to
  * the store inbox instead (same validation, stock not reserved), and the customer still gets a
- * confirmation page. The email itself is posted from the customer's browser: FormSubmit refuses
- * the same post from this server (HTTP 403), but accepts it from a real browser. (To add an
+ * confirmation page. The email itself is posted from the customer's browser via Web3Forms.
+ * (To add an
  * online payment provider later, check the chosen method's `kind` after the order is created
  * and redirect to the provider from here.)
  */
