@@ -5,7 +5,7 @@ import { subscribeNewsletter, type PublicFormResult } from "@/app/actions/public
 import { Turnstile } from "@/components/turnstile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { postToFormSubmit } from "@/lib/formsubmit-client";
+import { postToWeb3Forms } from "@/lib/web3forms-client";
 
 export function NewsletterForm() {
   const [state, setState] = useState<PublicFormResult | null>(null);
@@ -27,7 +27,7 @@ export function NewsletterForm() {
       }
       if (res.emailEndpoint && res.emailFields) {
         // Database down: the signup goes to the store inbox from this browser.
-        const emailed = await postToFormSubmit(res.emailEndpoint, res.emailFields);
+        const emailed = await postToWeb3Forms(res.emailEndpoint, res.emailFields);
         if (!emailed) {
           setState({ ok: false, message: "Something went wrong. Please try again." });
           return;

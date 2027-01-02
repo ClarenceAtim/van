@@ -14,7 +14,7 @@ import { siteConfig } from "@/config/site";
 import { checkoutSchema, errorMap, postalCodeRequired } from "@/lib/checkout-schema";
 import type { Address } from "@/lib/db/account";
 import { formatMoney } from "@/lib/format";
-import { postToFormSubmit } from "@/lib/formsubmit-client";
+import { postToWeb3Forms } from "@/lib/web3forms-client";
 import { liveAnimalShippingProblem } from "@/lib/pricing";
 
 export type CheckoutLine = { slug: string; name: string; quantity: number; unitPriceCents: number; lineTotalCents: number; image: { url: string; alt: string } | null };
@@ -206,9 +206,9 @@ export function CheckoutForm(p: Props) {
       const res = await placeOrder(values);
       if (res.ok && "confirmationUrl" in res && res.confirmationUrl) {
         if ("emailEndpoint" in res && res.emailEndpoint) {
-          // Database down: the order email goes from this browser, because FormSubmit
-          // refuses the same post from the site's server. Only continue once it is sent.
-          const sent = await postToFormSubmit(res.emailEndpoint, res.emailFields);
+          // Database down: the order email goes from this browser via Web3Forms.
+          // Only continue once it is sent.
+          const sent = await postToWeb3Forms(res.emailEndpoint, res.emailFields);
           if (!sent) {
             setMessage(`We couldn't send your order right now. Please email ${siteConfig.contact.email} with your order and we'll take it from there.`);
             window.scrollTo({ top: 0, behavior: "smooth" });
